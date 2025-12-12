@@ -1,12 +1,26 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button, Divider } from 'antd';
 import { ArrowLeftRight as ArrowLeftRightIcon } from 'lucide-react';
+import axios from 'axios';
 
 import { MenuItem } from '@/components/menu-item.tsx';
 
 export const KvmSwitch = () => {
 
     const [currentHost, setCurrentHost] = useState(1);
+    const [hostNames, setHostNames] = useState<string[]>(['Host 1', 'Host 2', 'Host 3', 'Host 4']);
+
+    useEffect(() => {
+        axios.get('/kvm-hosts.json')
+            .then(response => {
+                if (Array.isArray(response.data) && response.data.length === 4) {
+                    setHostNames(response.data);
+                }
+            })
+            .catch(error => {
+                console.log('Failed to load kvm-hosts.json, using defaults.', error);
+            });
+    }, []);
 
     function handleSwitch(hostId: number) {
         console.log(`Switching to Host ${hostId}`);
@@ -29,14 +43,14 @@ export const KvmSwitch = () => {
             <Divider style={{ margin: '10px 0 15px 0' }} />
 
             <div className="flex flex-col space-y-2">
-                {[1, 2, 3, 4].map((hostId) => (
+                {[1, 2, 3, 4].map((hostId, index) => (
                     <Button
                         key={hostId}
                         type={currentHost === hostId ? 'primary' : 'default'}
                         onClick={() => handleSwitch(hostId)}
                         block
                     >
-                        Host {hostId}
+                        {hostNames[index]}
                     </Button>
                 ))}
             </div>

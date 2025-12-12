@@ -62,3 +62,34 @@ npm run preview
 ```
 
 This serves the `dist` folder at `http://localhost:4173`.
+
+## Deploy to NanoKVM (Update UI only)
+
+To apply your changes to the actual NanoKVM device:
+
+1. **Build the project**
+   ```bash
+   npm run build
+   ```
+   This creates the `dist` directory with the compiled assets.
+
+2. **Transfer files via SCP**
+   Replace `<NanoKVM_IP>` with your device's IP address.
+   Accessing via SSH is required (enable it in NanoKVM Web Settings > Network > SSH).
+
+   ```bash
+   # Backup existing UI (Just in case)
+   ssh root@<NanoKVM_IP> "cp -r /kvmapp/server/web /kvmapp/server/web.bak"
+
+   # Upload new files
+   scp -r dist/* root@<NanoKVM_IP>:/kvmapp/server/web/
+   ```
+
+3. **Verify**
+   Reload the NanoKVM web page in your browser.
+   If changes are not reflected:
+   - Perform a hard refresh (Ctrl+F5 or Cmd+Shift+R).
+   - Restart the NanoKVM service:
+     ```bash
+     ssh root@<NanoKVM_IP> "/etc/init.d/S95nanokvm restart"
+     ```
