@@ -20,6 +20,7 @@ import { Script } from './script';
 import { Settings } from './settings';
 import { Terminal } from './terminal';
 import { Wol } from './wol';
+import { KvmSwitch } from './kvm-switch';
 
 export const Menu = () => {
   const { t } = useTranslation();
@@ -82,6 +83,7 @@ export const Menu = () => {
             <Screen />
             <Keyboard />
             <Mouse />
+            <KvmSwitch />
             <Divider type="vertical" />
 
             {!menuDisabledItems.includes('image') && <Image />}
