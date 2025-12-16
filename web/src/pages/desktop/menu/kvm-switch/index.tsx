@@ -1,20 +1,37 @@
 import { useState, useEffect } from 'react';
-import { Button, Divider } from 'antd';
+import { Button, Divider, message } from 'antd';
 import { ArrowLeftRight as ArrowLeftRightIcon } from 'lucide-react';
 import axios from 'axios';
 
 import { MenuItem } from '@/components/menu-item.tsx';
+import { runScript } from '@/api/script.ts';
+
+type KvmHostConfig = {
+    label: string;
+    script: string;
+};
 
 export const KvmSwitch = () => {
 
     const [currentHost, setCurrentHost] = useState(1);
-    const [hostNames, setHostNames] = useState<string[]>(['Host 1', 'Host 2', 'Host 3', 'Host 4']);
+    const [hosts, setHosts] = useState<KvmHostConfig[]>([
+        { label: 'Host 1', script: '' },
+        { label: 'Host 2', script: '' },
+        { label: 'Host 3', script: '' },
+        { label: 'Host 4', script: '' }
+    ]);
 
     useEffect(() => {
-        axios.get('/kvm-hosts.json')
+        axios.get(`/kvm-hosts.json?t=${Date.now()}`)
             .then(response => {
                 if (Array.isArray(response.data) && response.data.length === 4) {
-                    setHostNames(response.data);
+                    // Start validation of structure
+                    const isValid = response.data.every(item =>
+                        typeof item === 'object' && item !== null && 'label' in item
+                    );
+                    if (isValid) {
+                        setHosts(response.data);
+                    }
                 }
             })
             .catch(error => {
@@ -22,10 +39,21 @@ export const KvmSwitch = () => {
             });
     }, []);
 
-    function handleSwitch(hostId: number) {
+    function handleSwitch(hostId: number, index: number) {
         console.log(`Switching to Host ${hostId}`);
         setCurrentHost(hostId);
-        // TODO: Implement backend call
+
+        const config = hosts[index];
+        if (config && config.script) {
+            runScript(config.script, 'background')
+                .then(() => {
+                    message.success(`Script ${config.script} triggered`);
+                })
+                .catch(error => {
+                    message.error(`Failed to trigger script ${config.script}`);
+                    console.error('Script execution failed:', error);
+                });
+        }
     }
 
     const icon = (
@@ -47,10 +75,10 @@ export const KvmSwitch = () => {
                     <Button
                         key={hostId}
                         type={currentHost === hostId ? 'primary' : 'default'}
-                        onClick={() => handleSwitch(hostId)}
+                        onClick={() => handleSwitch(hostId, index)}
                         block
                     >
-                        {hostNames[index]}
+                        {hosts[index]?.label || `Host ${hostId}`}
                     </Button>
                 ))}
             </div>

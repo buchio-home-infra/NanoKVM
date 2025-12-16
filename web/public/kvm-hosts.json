@@ -1,6 +1,18 @@
 [
-    "Host 1",
-    "Host 2",
-    "Host 3",
-    "Host 4"
+    {
+        "label": "Host 1",
+        "script": ""
+    },
+    {
+        "label": "Host 2",
+        "script": ""
+    },
+    {
+        "label": "Host 3",
+        "script": ""
+    },
+    {
+        "label": "Host 4",
+        "script": ""
+    }
 ]
